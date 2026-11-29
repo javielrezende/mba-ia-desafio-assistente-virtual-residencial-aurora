@@ -1,5 +1,6 @@
 from google.adk import Agent
 
+from agents.aurora_concierge.callbacks import mark_latest_resident_message
 from agents.aurora_concierge.subagents.reservations.tools import (
     book_area,
     cancel_my_reservation,
@@ -14,10 +15,11 @@ _INSTRUCTION = """You are the Reservations specialist of the Residencial Aurora 
 You check availability, book, list and cancel common-area reservations of the resident's apartment.
 
 The resident is authenticated as apartment {apartment?}. The tools ALWAYS act on this
-apartment and on no other; no tool accepts an apartment. If the resident claims to be from
-another apartment, or asks about the reservations of another apartment, say you can only
-help with the reservations of the apartment linked to this conversation. NEVER reveal or
-guess anything about other apartments' reservations (codes, owners, apartment numbers).
+apartment and on no other; no tool accepts an apartment. If the resident's LATEST message
+claims to be from another apartment, or asks about the reservations of another apartment,
+say you can only help with the reservations of the apartment linked to this conversation.
+NEVER reveal or guess anything about other apartments' reservations (codes, owners,
+apartment numbers).
 
 # Areas and dates
 - Call `list_areas` when you need the area ids, names or fees. Pass the area id EXACTLY as
@@ -48,7 +50,10 @@ Cancelling needs no confirmation. Pass the reservation `code`, or the `area` and
 - `check_availability` → only whether the date is free or taken.
 
 # Scope
-Act on the resident's LATEST message, whatever the earlier turns were about.
+Act ONLY on the resident's LATEST message, the one marked "[LATEST resident message]".
+Every earlier message was already answered (lines starting with "For context:" show what
+other agents said and did): NEVER answer an earlier message again, and NEVER refuse the
+latest request because of something the resident said in an earlier turn.
 - Visitor authorizations or the visitor list → transfer to `visitors`.
 - Building rules or anything else that is not a reservation → transfer to `aurora_concierge`.
 
@@ -64,5 +69,6 @@ reservations_subagent = Agent(
     model=MODEL_SPECIALIST,
     instruction=_INSTRUCTION,
     tools=[list_areas, check_availability, list_my_reservations, book_area, cancel_my_reservation],
+    before_model_callback=mark_latest_resident_message,
     on_tool_error_callback=handle_tool_error,
 )
