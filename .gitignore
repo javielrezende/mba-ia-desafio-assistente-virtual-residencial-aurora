@@ -3,3 +3,4 @@
 .adk/
 __pycache__/
 *.pyc
+.fluxo_avaliador.json

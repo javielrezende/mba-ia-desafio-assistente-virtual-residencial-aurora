@@ -6,3 +6,4 @@
 **/__pycache__/
 **/*.pyc
 PLANO.md
+.fluxo_avaliador.json
