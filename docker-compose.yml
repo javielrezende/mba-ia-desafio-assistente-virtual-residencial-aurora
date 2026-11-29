@@ -1,0 +1,32 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: aurora
+      POSTGRES_PASSWORD: aurora
+      POSTGRES_DB: aurora
+    volumes:
+      - aurora-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U aurora -d aurora"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  api:
+    build: .
+    env_file: .env
+    environment:
+      # Empty or unset in .env -> the `db` service above.
+      DATABASE_URL: ${DATABASE_URL:-postgresql+asyncpg://aurora:aurora@db:5432/aurora}
+      SESSION_DB_URL: ${SESSION_DB_URL:-postgresql+asyncpg://aurora:aurora@db:5432/aurora}
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/app
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  aurora-pgdata:

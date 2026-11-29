@@ -1,0 +1,11 @@
+[project]
+name = "aurora-assistant"
+version = "0.1.0"
+description = "Virtual assistant for Residencial Aurora (Google ADK + FastAPI)"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "asyncpg>=0.31.0",
+    "google-adk===2.2.0",
+    "sqlalchemy[asyncio]>=2.0.51",
+]
