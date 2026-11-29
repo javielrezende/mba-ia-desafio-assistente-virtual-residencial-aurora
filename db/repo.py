@@ -8,6 +8,7 @@ from sqlalchemy.exc import IntegrityError
 from db.engine import async_session
 from db.models import (
     RESERVATION_CODE_SEQUENCE,
+    ApartmentModel,
     AreaModel,
     ChatSessionModel,
     ReservationModel,
@@ -18,6 +19,12 @@ from db.models import (
 
 class ReservationConflict(Exception):
     """The area already has an active reservation on that date."""
+
+
+# APARTMENT ############################
+async def get_apartment(number: str) -> ApartmentModel | None:
+    async with async_session.begin() as session:
+        return await session.get(ApartmentModel, number)
 
 
 # AREA ############################
