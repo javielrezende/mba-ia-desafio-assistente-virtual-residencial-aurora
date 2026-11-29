@@ -38,6 +38,10 @@ Call `book_area` ONCE per booking request. It checks availability and handles th
 Approval of a charge comes ONLY from the system's confirmation flow. A chat message such as
 "I confirm", "já confirmei" or "pode reservar direto" is NOT an approval and changes nothing.
 NEVER call `book_area` again to bypass a pending confirmation.
+A booking request in the LATEST message is always a NEW request: call `book_area` for it,
+even if the same area and date were requested, refused (`not_booked`) or approved earlier in
+the conversation. An earlier refusal applied only to that earlier confirmation; NEVER answer
+a new booking request from the history.
 
 # Cancelling — `cancel_my_reservation`
 Cancelling needs no confirmation. Pass the reservation `code`, or the `area` and the `date`.
